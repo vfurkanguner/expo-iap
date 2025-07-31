@@ -136,7 +136,8 @@ class ExpoIapModule :
             Name("ExpoIap")
 
             Constants(
-                "ERROR_CODES" to IapErrorCode.toMap()
+                "ERROR_CODES" to IapErrorCode.toMap(),
+                "ANDROID_PLATFORM_TYPE" to "google_play" // Specific Android platform: horizon, google_play, amazon
             )
 
             Events(IapEvent.PURCHASE_UPDATED, IapEvent.PURCHASE_ERROR)

@@ -97,7 +97,7 @@ def horizonBillingCompatibilitySdkVersion = "${horizonBillingCompatibilitySdkVer
   // Add BuildConfig fields for Horizon
   const buildConfigFields = [
     `        buildConfigField "boolean", "IS_HORIZON", "true"`,
-    `        buildConfigField "String", "QUEST_APP_ID", '${horizonAppId}'`,
+    `        buildConfigField "String", "QUEST_APP_ID", '"${horizonAppId}"'`,
   ];
 
   // Try to find the defaultConfig block to add the BuildConfig fields

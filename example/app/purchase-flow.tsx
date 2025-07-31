@@ -8,7 +8,12 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import {requestPurchase, useIAP, getAppTransactionIOS} from '../../src';
+import {
+  requestPurchase,
+  useIAP,
+  getAppTransactionIOS,
+  getAndroidPlatformType,
+} from '../../src';
 import type {
   Product,
   ProductPurchase,
@@ -30,6 +35,7 @@ const PRODUCT_IDS = ['dev.hyo.martie.10bulbs', 'dev.hyo.martie.30bulbs'];
 export default function PurchaseFlow() {
   const [purchaseResult, setPurchaseResult] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [androidPlatformType, setAndroidPlatformType] = useState<string>('');
 
   // Use the useIAP hook for managing purchases
   const {connected, products, requestProducts} = useIAP({
@@ -62,9 +68,24 @@ export default function PurchaseFlow() {
     },
   });
 
+  // Check Android platform type
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      const platformType = getAndroidPlatformType();
+      setAndroidPlatformType(platformType || 'google_play');
+      console.log('[expo-iap] Android platform type:', platformType);
+    }
+  }, []);
+
+  // Log connection status
+  useEffect(() => {
+    console.log('[expo-iap] Connection status:', connected);
+  }, [connected]);
+
   // Load products when component mounts
   useEffect(() => {
     if (connected) {
+      console.log('[expo-iap] Requesting products:', PRODUCT_IDS);
       requestProducts({skus: PRODUCT_IDS, type: 'inapp'});
     }
   }, [connected, requestProducts]);
@@ -111,6 +132,18 @@ export default function PurchaseFlow() {
     }
   };
 
+  const getPlatformDisplay = () => {
+    if (Platform.OS === 'ios') {
+      return '🍎 iOS';
+    } else if (androidPlatformType === 'horizon') {
+      return '🥽 Meta Horizon OS';
+    } else if (androidPlatformType === 'amazon') {
+      return '📱 Amazon Kindle/Fire';
+    } else {
+      return '🤖 Android (Google Play)';
+    }
+  };
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
@@ -123,7 +156,7 @@ export default function PurchaseFlow() {
             Store: {connected ? '✅ Connected' : '❌ Disconnected'}
           </Text>
           <Text style={styles.statusText}>
-            Platform: {Platform.OS === 'ios' ? '🍎 iOS' : '🤖 Android'}
+            Platform: {getPlatformDisplay()}
           </Text>
         </View>
       </View>
@@ -190,6 +223,12 @@ export default function PurchaseFlow() {
           property access{'\n'}• No manual type casting required{'\n'}• Focused
           on one-time purchases{'\n'}• Type-safe error handling
           {'\n'}• CPK React Native compliance
+          {androidPlatformType === 'horizon'
+            ? '\n• Meta Horizon OS Support'
+            : ''}
+          {androidPlatformType === 'amazon'
+            ? '\n• Amazon Appstore Support'
+            : ''}
         </Text>
       </View>
 

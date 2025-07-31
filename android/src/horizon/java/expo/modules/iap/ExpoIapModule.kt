@@ -129,7 +129,8 @@ class ExpoIapModule : Module(), PurchasesUpdatedListener {
             Name("ExpoIap")
 
             Constants(
-                "ERROR_CODES" to IapErrorCode.toMap()
+                "ERROR_CODES" to IapErrorCode.toMap(),
+                "ANDROID_PLATFORM_TYPE" to "horizon" // Specific Android platform: horizon, google_play, amazon
             )
 
             Events(IapEvent.PURCHASE_UPDATED, IapEvent.PURCHASE_ERROR)
@@ -572,8 +573,14 @@ class ExpoIapModule : Module(), PurchasesUpdatedListener {
             val questAppIdField = buildConfigClass.getField("QUEST_APP_ID")
             questAppIdField.get(null) as String
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to get QUEST_APP_ID from BuildConfig: ${e.message}")
-            null
+            // Reject promise with detailed error message instead of just logging
+            promise.reject(
+                IapErrorCode.E_INIT_CONNECTION,
+                "Failed to get QUEST_APP_ID from BuildConfig: ${e.message}. " +
+                "Please ensure QUEST_APP_ID is defined in your app's build.gradle file.",
+                e,
+            )
+            return
         }
         
         if (questAppId.isNullOrEmpty()) {
@@ -599,10 +606,15 @@ class ExpoIapModule : Module(), PurchasesUpdatedListener {
             object : BillingClientStateListener {
                 override fun onBillingSetupFinished(billingResult: BillingResult) {
                     if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
-                        Log.e(TAG, "Billing setup failed with response code: ${billingResult.responseCode}, message: ${billingResult.debugMessage}")
+                        val errorMessage = "Horizon Billing setup failed - Code: ${billingResult.responseCode}, " +
+                                         "Message: ${billingResult.debugMessage ?: "Unknown error"}"
+                        Log.e(TAG, errorMessage)
+                        
+                        // Provide detailed error info to RN
+                        val errorData = getHorizonBillingResponseData(billingResult.responseCode)
                         promise.reject(
-                            IapErrorCode.E_INIT_CONNECTION,
-                            "Billing setup finished with error: ${billingResult.debugMessage}",
+                            errorData.code,
+                            "${errorData.message}. Debug: ${billingResult.debugMessage}",
                             null,
                         )
                         return
@@ -612,7 +624,7 @@ class ExpoIapModule : Module(), PurchasesUpdatedListener {
                 }
 
                 override fun onBillingServiceDisconnected() {
-                    Log.i(TAG, "Billing service disconnected")
+                    Log.w(TAG, "Horizon Billing service disconnected - connection lost")
                 }
             },
         )

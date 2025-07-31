@@ -49,13 +49,23 @@ android {
     abortOnError false
   }
 
-  // Configure source sets based on horizonEnabled property
+  // Configure source sets based on EXPO_IAP_ANDROID_PLATFORM environment variable or gradle property
   sourceSets {
         main {
             java {
-              if (project.hasProperty('horizonEnabled') && project.horizonEnabled) {
+              def androidPlatform = System.getenv('EXPO_IAP_ANDROID_PLATFORM') ?: 
+                                   (project.hasProperty('expoIapAndroidPlatform') ? project.expoIapAndroidPlatform : 'google_play')
+              
+              println("[expo-iap] Building for Android platform: ${androidPlatform}")
+              
+              switch(androidPlatform) {
+                case 'horizon':
                   srcDirs = ['src/main/java', 'src/horizon/java']
-              } else {
+                  break
+                case 'amazon':
+                  srcDirs = ['src/main/java', 'src/amazon/java']
+                  break
+                default:
                   srcDirs = ['src/main/java', 'src/android/java']
               }
             }
@@ -73,13 +83,26 @@ android {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7"
-    if (project.hasProperty('horizonEnabled') && project.horizonEnabled) {
-        def androidPlatformSdkVersion = "72"
-        def horizonBillingCompatibilitySdkVersion = "1.1.1"
-        implementation "com.meta.horizon.platform.ovr:android-platform-sdk:${androidPlatformSdkVersion}"
-        implementation "com.meta.horizon.billingclient.api:horizon-billing-compatibility:${horizonBillingCompatibilitySdkVersion}"
-    } else {
-        implementation "com.android.billingclient:billing-ktx:8.0.0"
-        implementation "com.google.android.gms:play-services-base:18.1.0"
+    
+    def androidPlatform = System.getenv('EXPO_IAP_ANDROID_PLATFORM') ?: 
+                         (project.hasProperty('expoIapAndroidPlatform') ? project.expoIapAndroidPlatform : 'google_play')
+    
+    switch(androidPlatform) {
+        case 'horizon':
+            def androidPlatformSdkVersion = "72"
+            def horizonBillingCompatibilitySdkVersion = "1.1.1"
+            implementation "com.meta.horizon.platform.ovr:android-platform-sdk:${androidPlatformSdkVersion}"
+            implementation "com.meta.horizon.billingclient.api:horizon-billing-compatibility:${horizonBillingCompatibilitySdkVersion}"
+            break
+        case 'amazon':
+            // TODO: Add Amazon IAP SDK when implemented
+            println("[expo-iap] Amazon dependencies will be added when implemented")
+            // Fallback to Google Play for now
+            implementation "com.android.billingclient:billing-ktx:8.0.0"
+            implementation "com.google.android.gms:play-services-base:18.1.0"
+            break
+        default:
+            implementation "com.android.billingclient:billing-ktx:8.0.0"
+            implementation "com.google.android.gms:play-services-base:18.1.0"
     }
 }

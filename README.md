@@ -50,6 +50,42 @@ npx expo install expo-iap
 }
 ```
 
+## Platform Support
+
+expo-iap supports multiple Android platforms:
+
+- **Google Play Store** (default)
+- **Meta Horizon OS** (Quest devices) 
+- **Amazon Appstore** (coming soon)
+
+### Building for Different Platforms
+
+#### Expo Projects
+```bash
+# Google Play (default)
+npx expo run:android
+
+# Meta Horizon OS
+EXPO_IAP_ANDROID_PLATFORM=horizon npx expo run:android
+
+# Amazon Appstore
+EXPO_IAP_ANDROID_PLATFORM=amazon npx expo run:android
+```
+
+#### React Native CLI Projects
+```bash
+# Set environment variable
+export EXPO_IAP_ANDROID_PLATFORM=horizon
+
+# Or add to android/gradle.properties
+echo "expoIapAndroidPlatform=horizon" >> android/gradle.properties
+
+# Build
+cd android && ./gradlew assembleRelease
+```
+
+For detailed Horizon OS setup, see [Horizon Support Documentation](./docs/horizon-support.md).
+
 ## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](./CONTRIBUTING.md) for details on:

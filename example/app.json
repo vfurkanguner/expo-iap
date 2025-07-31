@@ -21,6 +21,14 @@
     },
     "plugins": [
       "../app.plugin.js",
+      [
+        "expo-iap",
+        {
+          "horizon": {
+            "appId": "31705015229097839"
+          }
+        }
+      ],
       "expo-router",
       [
         "expo-splash-screen",
@@ -42,6 +50,9 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "horizon": {
+      "appId": "31705015229097839"
     }
   }
 }

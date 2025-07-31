@@ -656,3 +656,11 @@ export const getStorefront = (): Promise<string> => {
 
 export * from './useIap';
 export * from './utils/errorMapping';
+export {
+  isHorizonOS, 
+  isAmazonOS,
+  getPlatformInfo, 
+  logPlatformDetection,
+  getAndroidPlatformType,
+  type AndroidPlatformType
+} from './utils/platformDetector';

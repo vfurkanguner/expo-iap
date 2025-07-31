@@ -18,6 +18,7 @@ import {
 } from './';
 import {syncIOS, validateReceiptIOS, getPromotedProductIOS, buyPromotedProductIOS} from './modules/ios';
 import {validateReceiptAndroid} from './modules/android';
+import {getPlatformInfo, logPlatformDetection} from './utils/platformDetector';
 
 // Types
 import {
@@ -352,6 +353,17 @@ export function useIAP(options?: UseIAPOptions): UseIap {
   );
 
   const initIapWithSubscriptions = useCallback(async (): Promise<void> => {
+    // Log platform detection info in development
+    if (__DEV__) {
+      logPlatformDetection();
+      
+      // Check platform info and warn if misconfigured
+      const platformInfo = getPlatformInfo();
+      if (platformInfo.isHorizonOS) {
+        console.log('[expo-iap] Running on Meta Horizon OS (Quest device)');
+      }
+    }
+    
     const result = await initConnection();
     setConnected(result);
 

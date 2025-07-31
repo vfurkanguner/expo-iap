@@ -101,10 +101,42 @@ const withIAPAndroid: ConfigPlugin = (config) => {
   return config;
 };
 
-const withIAP: ConfigPlugin = (config, _props) => {
+const withIAP: ConfigPlugin<{
+  horizon?: {
+    appId?: string;
+  };
+} | void> = (config, props) => {
   try {
-    const useHorizon = !!process.env.EXPO_HORIZON;
-    const result = useHorizon ? withIAPHorizon(config) : withIAPAndroid(config);
+    // Check environment variable for platform selection
+    const androidPlatform = process.env.EXPO_IAP_ANDROID_PLATFORM || 'google_play';
+    
+    // Log platform selection
+    if (androidPlatform !== 'google_play' && !hasLoggedPluginExecution) {
+      console.log(`📱 expo-iap: Building for Android platform: ${androidPlatform}`);
+    }
+    
+    // Pass horizon config if provided
+    if (props?.horizon?.appId && (config as any)) {
+      (config as any).horizon = { appId: props.horizon.appId };
+    }
+    
+    // Use appropriate plugin based on platform
+    let result = config;
+    switch (androidPlatform) {
+      case 'horizon':
+        result = withIAPHorizon(config);
+        break;
+      case 'amazon':
+        // TODO: Implement withIAPAmazon when Amazon support is added
+        if (!hasLoggedPluginExecution) {
+          console.log('📱 expo-iap: Amazon support coming soon, falling back to Google Play');
+        }
+        result = withIAPAndroid(config);
+        break;
+      default:
+        result = withIAPAndroid(config);
+        break;
+    }
     // Set flag after first execution to prevent duplicate logs
     hasLoggedPluginExecution = true;
     return result;
