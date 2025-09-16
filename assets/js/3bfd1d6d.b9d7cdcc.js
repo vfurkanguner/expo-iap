@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkexpo_iap_docs=self.webpackChunkexpo_iap_docs||[]).push([[831],{1580:e=>{e.exports=JSON.parse('{"metadata":{"permalink":"/expo-iap/blog","page":1,"postsPerPage":10,"totalPages":2,"totalCount":20,"nextPage":"/expo-iap/blog/page/2","blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

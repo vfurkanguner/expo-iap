@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkexpo_iap_docs=self.webpackChunkexpo_iap_docs||[]).push([[1903],{1912:o=>{o.exports=JSON.parse('{"blogBasePath":"/expo-iap/blog","blogTitle":"Blog","authorsListPath":"/expo-iap/blog/authors"}')}}]);
